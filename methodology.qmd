@@ -1,0 +1,315 @@
+---
+title: "Data and Methodology"
+subtitle: "Database Management, SQL Analytics, and Data Validation"
+toc: true
+toc-title: "Methodology"
+page-layout: article
+---
+
+## 1. Dataset Overview
+
+This project examines U.S. airline performance records for September 2023 to identify patterns in flight activity, departure delays, and cancellations.
+
+::: {.kpi-grid}
+
+::: {.kpi-card}
+::: {.kpi-value}
+569,338
+:::
+::: {.kpi-label}
+Flight Records
+:::
+:::
+
+::: {.kpi-card}
+::: {.kpi-value}
+15
+:::
+::: {.kpi-label}
+Airlines
+:::
+:::
+
+::: {.kpi-card}
+::: {.kpi-value}
+30
+:::
+::: {.kpi-label}
+Days of Data
+:::
+:::
+
+::: {.kpi-card}
+::: {.kpi-value}
+8
+:::
+::: {.kpi-label}
+SQL Output Files
+:::
+:::
+
+:::
+
+| Dataset Characteristic | Description |
+|---|---|
+| Observation Period | September 1–30, 2023 |
+| Original Data Size | Approximately 246 MB |
+| Total Flight Records | 569,338 |
+| Reporting Airlines | 15 |
+| Non-canceled Flights | 562,280 |
+| Canceled Flights | 7,058 |
+| Unit of Analysis | Individual flight record |
+| Database | MySQL |
+| Database Environment | Amazon EC2 and Amazon RDS |
+
+The dataset contains flight-level information, including airline identifiers, departure airports, departure delays, cancellation status, and cancellation reasons.
+
+## 2. Data Processing Workflow
+
+The project integrates AWS-based database management, SQL analytics, and interactive data visualization into a reproducible analytical workflow.
+
+```{mermaid}
+flowchart TD
+    A["Raw Airline Performance CSV<br/>569,338 Flight Records"]
+    B["Amazon EC2<br/>Remote Data Transfer"]
+    C["Amazon RDS<br/>MySQL Database"]
+    D["FAA Database<br/>Fact and Lookup Tables"]
+    E["SQL Analytics<br/>Joins, Aggregations, Window Functions"]
+    F["8 CSV Output Files"]
+    G["Python and Plotly<br/>Validation and Visualization"]
+    H["Quarto Website<br/>GitHub Pages Publishing"]
+
+    A --> B --> C --> D --> E --> F --> G --> H
+
+    classDef navy fill:#10253D,color:#FFFFFF,stroke:#10253D
+    classDef blue fill:#397DB5,color:#FFFFFF,stroke:#397DB5
+    classDef light fill:#EDF5FC,color:#10253D,stroke:#397DB5
+
+    class A,H navy
+    class B,C,E blue
+    class D,F,G light
+```
+
+The original CSV file was transferred to an Amazon EC2 instance using SCP and loaded into a MySQL database hosted on Amazon RDS.
+
+SQL queries were executed within the relational database to aggregate and analyze the flight records. The query results were exported as eight CSV files and processed in Python for validation and interactive visualization.
+
+This workflow separates database-level computation from visualization and presentation.
+
+## 3. Relational Database Structure
+
+The FAA database contains a central flight performance fact table and six supporting lookup tables.
+
+```{mermaid}
+flowchart TD
+    F["al_perf<br/>Flight Performance Fact Table"]
+
+    A["L_AIRLINE_ID"]
+    B["L_AIRPORT"]
+    C["L_AIRPORT_ID"]
+    D["L_DISTANCE_GROUP_250"]
+    E["L_CANCELATION"]
+    G["L_WEEKDAYS"]
+
+    A --- F
+    B --- F
+    C --- F
+    D --- F
+    E --- F
+    G --- F
+
+    classDef fact fill:#10253D,color:#FFFFFF,stroke:#10253D
+    classDef lookup fill:#EDF5FC,color:#10253D,stroke:#397DB5
+
+    class F fact
+    class A,B,C,D,E,G lookup
+```
+
+The lookup tables provide descriptive information associated with coded variables in the flight performance dataset.
+
+| Table | Purpose |
+|---|---|
+| al_perf | Individual flight performance records |
+| L_AIRLINE_ID | Airline identifiers and names |
+| L_AIRPORT | Airport codes and descriptions |
+| L_AIRPORT_ID | Airport identifiers |
+| L_DISTANCE_GROUP_250 | Flight distance categories |
+| L_CANCELATION | Cancellation reason descriptions |
+| L_WEEKDAYS | Day-of-week descriptions |
+
+This diagram represents the logical relationship between the flight records and their supporting lookup tables.
+
+## 4. SQL Analytical Techniques
+
+The analysis applies multiple SQL techniques to transform raw flight records into meaningful operational indicators.
+
+| SQL Technique | Analytical Application |
+|---|---|
+| INNER JOIN | Retrieve descriptive airline and airport information |
+| GROUP BY | Aggregate flight records by category |
+| MAX() | Identify extreme departure times |
+| AVG() | Calculate average departure delays |
+| COUNT() | Measure flight and cancellation volumes |
+| CASE WHEN | Convert early departures to zero-minute delays |
+| GREATEST() | Prevent early departures from offsetting positive delays |
+| Common Table Expressions | Organize multi-stage analytical queries |
+| RANK() | Rank flight volumes and retain tied cancellation reasons |
+| ROW_NUMBER() | Identify the highest-delay airport for each airline |
+| Window Functions | Calculate three-day moving averages |
+
+These techniques enable complex analytical questions to be addressed directly within the relational database.
+
+## 5. Data Processing Decisions
+
+### Departure Delay Treatment
+
+Negative departure delay values represent flights departing ahead of schedule.
+
+For Q4 and Q5, negative departure delays were converted to zero so that early departures would not offset positive delays when calculating average delay.
+
+### Canceled Flights
+
+Canceled flights were excluded from flight activity calculations in Q3 and Q7 and from average departure delay calculations in Q4 and Q5.
+
+This analytical decision focuses the comparison on non-canceled flight activity rather than all scheduled flight records.
+
+### Ranking and Tie Handling
+
+For Q5, airport code was used as a deterministic tie-breaking criterion.
+
+For Q6b, all cancellation reasons tied for the highest frequency within an airport were retained.
+
+### Calendar Adjustment
+
+September 2023 contained five Fridays and five Saturdays, while the remaining weekdays occurred four times.
+
+Average daily flight counts were calculated as a supplementary analysis to account for differences in calendar frequency.
+
+### Moving Average
+
+The three-day moving average includes the current day and the preceding two days.
+
+For the first two dates, the calculation uses the available observations rather than requiring a complete three-day window.
+
+## 6. Data Quality and Validation
+
+Several validation checks were conducted to improve confidence in the analytical results.
+
+| Validation Check | Result |
+|---|---:|
+| Original CSV record count | 569,338 |
+| MySQL record count after header removal | 569,338 |
+| Canceled flights | 7,058 |
+| Non-canceled flights | 562,280 |
+| Missing departure delays in original CSV | 6,618 |
+| Missing departure delays among non-canceled flights | 0 |
+| Q3 total flight count | 562,280 |
+| Q7 total flight count | 562,280 |
+| Maximum moving average difference | 0.0000333 |
+
+::: {.callout-note title="Independent Validation"}
+The original CSV and MySQL record counts matched. The SQL-generated moving average was independently recalculated using Python, producing consistent results within rounding precision.
+:::
+
+### Import Warnings and Missing Values
+
+The MySQL data loading process generated 91,379 warnings.
+
+The original CSV contained 6,618 missing departure delay values, all associated with canceled flights. Missing numeric values may have been converted during database loading.
+
+Although record counts and selected analytical results were cross-validated, the import warnings were not individually resolved, and a complete field-level comparison was not performed.
+
+Therefore, these validation checks provide partial rather than comprehensive assurance of data integrity.
+
+## 7. Analytical Limitations
+
+::: {.finding-grid}
+
+::: {.finding-card}
+### Limited Observation Period
+
+The analysis covers only September 2023. The results should not be generalized to annual airline performance or long-term seasonal patterns.
+:::
+
+::: {.finding-card}
+### Sensitivity to Extreme Values
+
+Maximum departure delays represent exceptional events rather than typical airline reliability.
+:::
+
+::: {.finding-card}
+### Unequal Sample Sizes
+
+Airport-level average delays may be influenced by small numbers of flights. The airport with the highest observed average delay had only one non-canceled flight.
+:::
+
+::: {.finding-card}
+### Calendar Frequency
+
+Weekdays occurred different numbers of times during the observation period. Monthly totals were supplemented with calendar-adjusted daily averages.
+:::
+
+::: {.finding-card}
+### Cancellation Data Coverage
+
+The cancellation query identifies the leading reason for each airport, including ties. It does not provide the complete national distribution of cancellation causes.
+:::
+
+::: {.finding-card}
+### Descriptive Analysis
+
+The findings identify observed operational patterns but do not establish causal relationships or predict future flight performance.
+:::
+
+:::
+
+## 8. Reproducibility
+
+The analytical workflow is organized around SQL query outputs and reproducible Python visualizations.
+
+The SQL file contains the queries and their corresponding output row counts. Eight CSV files provide the analytical inputs used to generate the visualizations.
+
+| Output | Description | Rows |
+|---|---|---:|
+| Q1 | Maximum departure delay | 15 |
+| Q2 | Maximum early departure | 15 |
+| Q3 | Weekly flight activity | 7 |
+| Q4 | Highest-delay airport | 1 |
+| Q5 | Airline-specific airport delays | 15 |
+| Q6a | Total canceled flights | 1 |
+| Q6b | Leading cancellation reasons | 217 |
+| Q7 | Daily flights and moving average | 30 |
+
+The website was developed using Quarto, pandas, Plotly, Mermaid, and custom CSS.
+
+## 9. Technical Skills Demonstrated
+
+::: {.finding-grid}
+
+::: {.finding-card}
+### Cloud Computing
+
+Amazon EC2, Amazon RDS, SSH, SCP, remote data transfer, and database loading.
+:::
+
+::: {.finding-card}
+### Database Management
+
+Relational database structures, lookup tables, SQL joins, and query development.
+:::
+
+::: {.finding-card}
+### Data Analytics
+
+Aggregation, ranking, window functions, moving averages, and independent data validation.
+:::
+
+::: {.finding-card}
+### Data Communication
+
+Interactive visualization, statistical interpretation, reproducible reporting, and web publishing.
+:::
+
+:::
+
+[Return to the Analysis](analysis.qmd){.btn .btn-primary}

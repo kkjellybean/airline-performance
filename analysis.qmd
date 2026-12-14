@@ -1,0 +1,578 @@
+---
+title: "Flight Performance Analysis"
+subtitle: "From SQL Query Results to Operational Insights"
+jupyter: python3
+toc: true
+toc-title: "Explore the Analysis"
+page-layout: article
+execute:
+  echo: false
+  warning: false
+---
+
+```{python}
+#| include: false
+
+import pandas as pd
+import plotly.express as px
+import plotly.io as pio
+import plotly.graph_objects as go
+
+NAVY = "#10253D"
+BLUE = "#397DB5"
+LIGHT_BLUE = "#A5C3DF"
+ORANGE = "#E78B45"
+
+aviation_template = go.layout.Template(
+    layout=go.Layout(
+        font=dict(
+            family="Arial, Helvetica, sans-serif",
+            size=13,
+            color=NAVY
+        ),
+        title=dict(
+            font=dict(size=19, color=NAVY),
+            x=0.02
+        ),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        colorway=[BLUE, ORANGE, LIGHT_BLUE, NAVY],
+        xaxis=dict(
+            gridcolor="#E8EDF3",
+            zerolinecolor="#E8EDF3",
+            automargin=True
+        ),
+        yaxis=dict(
+            gridcolor="#E8EDF3",
+            zerolinecolor="#E8EDF3",
+            automargin=True
+        ),
+        hoverlabel=dict(
+            bgcolor=NAVY,
+            font_color="white"
+        )
+    )
+)
+
+pio.templates["aviation"] = aviation_template
+pio.templates.default = "plotly_white+aviation"
+
+q1 = pd.read_csv("data/Output_Q1_Kang_Kyunghye.csv")
+q2 = pd.read_csv("data/Output_Q2_Kang_Kyunghye.csv")
+```
+
+
+
+## 1. Extreme Departure Delays
+
+```{python}
+fig = px.bar(
+    q1.sort_values("max_departure_delay"),
+    x="max_departure_delay",
+    y="airline_name",
+    orientation="h",
+    text="max_departure_delay",
+    title="Maximum Departure Delay by Airline",
+    labels={
+        "max_departure_delay": "Delay (minutes)",
+        "airline_name": "Airline"
+    },
+    color_discrete_sequence=["#397DB5"],
+    template="plotly_white+aviation",
+    height=600
+)
+
+fig.update_traces(
+    textposition="outside",
+    cliponaxis=False
+)
+
+fig.update_layout(margin=dict(r=70))
+fig.show()
+```
+
+::: {.key-finding}
+**Key Finding:** American Airlines recorded the largest departure delay at 2,360 minutes, equivalent to approximately 39.3 hours. Southwest Airlines had the smallest maximum delay at 592 minutes.
+:::
+
+**Interpretation:** Maximum delays represent extreme events rather than typical airline performance. They should not be interpreted as a direct measure of overall airline reliability.
+
+
+## 2. Early Departure Patterns
+
+```{python}
+fig = px.bar(
+    q2.sort_values("max_early_departure"),
+    x="max_early_departure",
+    y="airline_name",
+    orientation="h",
+    text="max_early_departure",
+    title="Maximum Early Departure by Airline",
+    labels={
+        "max_early_departure": "Early departure (minutes)",
+        "airline_name": "Airline"
+    },
+    color_discrete_sequence=["#397DB5"],
+    template="plotly_white",
+    height=600
+)
+
+fig.update_traces(
+    textposition="outside",
+    cliponaxis=False
+)
+
+fig.update_layout(margin=dict(r=70))
+fig.show()
+```
+
+**Key Finding:** PSA Airlines recorded the earliest departure at 42 minutes ahead of schedule, followed by Spirit Airlines at 38 minutes and SkyWest Airlines at 37 minutes.
+
+**Interpretation:** Extreme departure delays were substantially larger than extreme early departures. Across the dataset, the largest departure delay was approximately 56 times greater than the largest early departure.
+
+**Why It Matters:** This asymmetry highlights the potential severity of exceptional operational disruptions, although extreme values alone cannot characterize typical airline performance.
+
+
+## 3. Weekly Flight Activity
+
+Flight activity varies across the days of the week. Understanding these patterns can help airlines and airports plan staffing, scheduling, and operational resources.
+
+```{python}
+q3 = pd.read_csv("data/Output_Q3_Kang_Kyunghye.csv")
+
+fig = px.bar(
+    q3.sort_values("flight_rank"),
+    x="day_of_week",
+    y="number_of_flights",
+    text="number_of_flights",
+    title="Friday Recorded the Highest Monthly Flight Volume",
+    labels={
+        "day_of_week": "Day of the Week",
+        "number_of_flights": "Non-canceled Flights"
+    },
+    template="plotly_white",
+    height=450
+)
+
+fig.update_traces(
+    marker_color=[
+        "#E78B45" if day == "Friday" else "#397DB5"
+        for day in q3.sort_values("flight_rank")["day_of_week"]
+    ],
+    texttemplate="%{text:,}",
+    textposition="outside",
+    cliponaxis=False
+)
+
+fig.update_yaxes(
+    range=[0, q3["number_of_flights"].max() * 1.2]
+)
+
+fig.show()
+```
+
+**Key Finding:** Friday ranked first with 98,406 non-canceled flights, followed by Saturday with 82,643 flights. Tuesday recorded the lowest total flight volume.
+
+### Adjusting for calendar frequency
+
+September 2023 contained five Fridays and five Saturdays, while the remaining weekdays occurred four times. Comparing monthly totals alone may therefore produce misleading conclusions about typical daily flight activity.
+
+```{python}
+dates = pd.date_range("2023-09-01", "2023-09-30")
+weekday_counts = pd.Series(dates.day_name()).value_counts()
+
+q3["days_in_month"] = q3["day_of_week"].map(weekday_counts)
+q3["average_daily_flights"] = (
+    q3["number_of_flights"] / q3["days_in_month"]
+)
+
+d = q3.sort_values("average_daily_flights", ascending=False)
+
+fig = px.bar(
+    d,
+    x="day_of_week",
+    y="average_daily_flights",
+    text="average_daily_flights",
+    title="Average Flight Activity After Calendar Adjustment",
+    labels={
+        "day_of_week": "Day of the Week",
+        "average_daily_flights": "Average Flights per Day"
+    },
+    color_discrete_sequence=["#397DB5"],
+    template="plotly_white",
+    height=450
+)
+
+fig.update_traces(
+    texttemplate="%{text:,.0f}",
+    textposition="outside",
+    cliponaxis=False
+)
+
+fig.update_yaxes(
+    range=[0, d["average_daily_flights"].max() * 1.2]
+)
+
+fig.show()
+```
+
+**Interpretation:** After adjusting for calendar frequency, Thursday recorded the highest average daily flight volume. Saturday's relatively high monthly total was partly explained by its additional occurrence during the month.
+
+**Why It Matters:** Calendar-adjusted comparisons provide a more meaningful basis for operational resource planning than raw monthly totals.
+
+## 4. Airport Departure Delay Hotspots
+
+```{python}
+q4 = pd.read_csv("data/Output_Q4_Kang_Kyunghye.csv")
+
+airport = q4.iloc[0]
+
+fig = px.bar(
+    q4,
+    x="avg_departure_delay",
+    y="airport_code",
+    orientation="h",
+    text="avg_departure_delay",
+    hover_name="airport_name",
+    title="Airport with the Highest Average Departure Delay",
+    labels={
+        "avg_departure_delay": "Average Delay (minutes)",
+        "airport_code": "Airport"
+    },
+    color_discrete_sequence=["#E78B45"],
+    template="plotly_white",
+    height=250
+)
+
+fig.update_traces(
+    texttemplate="%{text:.0f} minutes",
+    textposition="outside",
+    cliponaxis=False
+)
+
+fig.update_xaxes(
+    range=[0, q4["avg_departure_delay"].max() * 1.35]
+)
+
+fig.show()
+```
+
+**Key Finding:** Coastal Carolina Regional Airport (EWN) recorded the highest average departure delay of 256 minutes.
+
+::: {.callout-warning title="Sample Size Matters"}
+Further investigation revealed that this result was based on only one non-canceled flight. Therefore, the highest observed average does not necessarily indicate consistently poor airport performance.
+:::
+
+**Methodological Note:** Early departures were treated as zero-minute delays, and canceled flights were excluded from the calculation.
+
+**Why It Matters:** Airport performance rankings should consider both average delays and the number of observations. Small samples can produce unstable estimates.
+
+## 5. Airline-Specific Airport Delay Hotspots
+
+```{python}
+q5 = pd.read_csv("data/Output_Q5_Kang_Kyunghye.csv")
+
+q5["airline_code"] = (
+    q5["airline_name"].str.rsplit(":", n=1).str[-1].str.strip()
+)
+
+d = q5.sort_values("avg_departure_delay")
+
+fig = px.bar(
+    d,
+    x="avg_departure_delay",
+    y="airline_code",
+    orientation="h",
+    text="avg_departure_delay",
+    hover_data={
+        "airport_name": True,
+        "airline_name": True,
+        "airline_code": False
+    },
+    title="Highest Airport-Level Average Delay for Each Airline",
+    labels={
+        "avg_departure_delay": "Average Delay (minutes)",
+        "airline_code": "Airline",
+        "airport_name": "Airport",
+        "airline_name": "Airline Name"
+    },
+    template="plotly_white",
+    height=550
+)
+
+fig.update_traces(
+    marker_color=[
+        "#E78B45" if value == d["avg_departure_delay"].max()
+        else "#397DB5"
+        for value in d["avg_departure_delay"]
+    ],
+    texttemplate="%{text:.1f}",
+    textposition="outside",
+    cliponaxis=False
+)
+
+fig.update_xaxes(
+    range=[0, d["avg_departure_delay"].max() * 1.2]
+)
+
+fig.show()
+```
+
+### Airline and airport details
+
+```{python}
+from IPython.display import display
+
+airport_table = q5[
+    ["airline_name", "airport_name", "avg_departure_delay"]
+].sort_values("avg_departure_delay", ascending=False)
+
+airport_table.columns = [
+    "Airline", "Airport", "Average Delay (min)"
+]
+
+display(
+    airport_table.style
+    .format({"Average Delay (min)": "{:.2f}"})
+    .hide(axis="index")
+)
+```
+
+**Interpretation:** The highest-delay airport differs across airlines, suggesting that operational disruptions should be examined at the airline-airport level rather than solely at the airline level.
+
+**Why It Matters:** Airline-specific airport analysis can help identify locations that warrant further operational investigation. However, these rankings are sensitive to flight volume, sample size, and exceptional events.
+
+## 6. Flight Cancellations and Operational Reliability
+
+### Cancellations represented a small share of flight records
+
+```{python}
+q6a = pd.read_csv("data/Output_Q6a_Kang_Kyunghye.csv")
+q6b = pd.read_csv("data/Output_Q6b_Kang_Kyunghye.csv")
+
+total_flights = 569338
+cancelled = int(q6a["cancelled_flights"].iloc[0])
+
+status = pd.DataFrame({
+    "status": ["Non-canceled", "Canceled"],
+    "count": [total_flights - cancelled, cancelled]
+})
+
+fig = px.pie(
+    status,
+    names="status",
+    values="count",
+    hole=0.72,
+    color="status",
+    color_discrete_map={
+        "Non-canceled": "#397DB5",
+        "Canceled": "#E78B45"
+    },
+    title="Flight Cancellation Rate",
+    template="plotly_white",
+    height=420
+)
+
+fig.update_traces(
+    textinfo="percent",
+    hovertemplate="%{label}: %{value:,} flights<extra></extra>"
+)
+
+fig.add_annotation(
+    text=f"<b>{cancelled / total_flights:.2%}</b>",
+    x=0.5,
+    y=0.5,
+    showarrow=False,
+    font=dict(size=30, color="#10253D")
+)
+
+fig.show()
+```
+
+**Key Finding:** Of the 569,338 flight records, 7,058 were canceled, representing approximately 1.24% of the dataset.
+
+### Leading cancellation reasons vary across airports
+
+```{python}
+reason_summary = (
+    q6b.groupby("cancellation_reason")["airport_name"]
+    .nunique()
+    .reset_index(name="airport_count")
+    .sort_values("airport_count")
+)
+
+fig = px.bar(
+    reason_summary,
+    x="airport_count",
+    y="cancellation_reason",
+    orientation="h",
+    text="airport_count",
+    title="Most Frequent Cancellation Reasons Across Airports",
+    labels={
+        "airport_count": "Number of Airports",
+        "cancellation_reason": "Leading Cancellation Reason"
+    },
+    color_discrete_sequence=["#397DB5"],
+    template="plotly_white",
+    height=400
+)
+
+fig.update_traces(
+    textposition="outside",
+    cliponaxis=False
+)
+
+fig.update_xaxes(
+    range=[0, reason_summary["airport_count"].max() * 1.2]
+)
+
+fig.show()
+```
+
+**Interpretation:** Cancellation patterns vary across departure airports, reflecting different types of operational disruptions, including weather, carrier-related issues, and national air system constraints.
+
+::: {.callout-note title="Understanding the Cancellation Data"}
+The SQL output contains the most frequent cancellation reason for each airport, including ties. Therefore, this chart measures how many airports reported each reason as a leading cause. It does not represent the nationwide distribution of individual canceled flights.
+
+An airport may appear in more than one category when multiple reasons are tied.
+:::
+
+### Airports with the largest leading-reason cancellation counts
+
+```{python}
+top_cancellations = (
+    q6b.nlargest(10, "cancellation_count")
+    .sort_values("cancellation_count")
+)
+
+fig = px.bar(
+    top_cancellations,
+    x="cancellation_count",
+    y="airport_name",
+    color="cancellation_reason",
+    orientation="h",
+    text="cancellation_count",
+    title="Top 10 Airport–Cancellation Reason Combinations",
+    labels={
+        "cancellation_count": "Canceled Flights",
+        "airport_name": "Departure Airport",
+        "cancellation_reason": "Reason"
+    },
+    color_discrete_sequence=[
+        "#397DB5", "#E78B45", "#64748B", "#72A89B"
+    ],
+    template="plotly_white",
+    height=550
+)
+
+fig.update_traces(
+    textposition="outside",
+    cliponaxis=False
+)
+
+fig.update_layout(
+    legend=dict(orientation="h", y=-0.2),
+    margin=dict(r=60)
+)
+
+fig.show()
+```
+
+**Why It Matters:** Identifying airport-specific cancellation patterns can support targeted contingency planning. Weather-related disruptions and carrier-related issues may require different operational responses.
+
+## 7. Daily Flight Activity and Moving Average
+
+```{python}
+import pandas as pd
+import plotly.graph_objects as go
+
+# Load and prepare data
+q7 = pd.read_csv("data/Output_Q7_Kang_Kyunghye.csv")
+
+q7["flight_date"] = pd.to_datetime(q7["flight_date"])
+q7 = q7.sort_values("flight_date")
+
+# Create figure
+fig = go.Figure()
+
+# Daily flight activity
+fig.add_trace(go.Scatter(
+    x=q7["flight_date"],
+    y=q7["number_of_flights"],
+    mode="lines+markers",
+    name="Daily Flights",
+    line=dict(color="#A5C3DF", width=2),
+    marker=dict(size=5)
+))
+
+# Three-day moving average
+fig.add_trace(go.Scatter(
+    x=q7["flight_date"],
+    y=q7["moving_avg_3day"],
+    mode="lines",
+    name="3-Day Moving Average",
+    line=dict(color="#10253D", width=4)
+))
+
+# Customize chart layout
+fig.update_layout(
+    template="plotly_white+aviation",
+    title=dict(
+        text="Daily Flight Activity and Smoothed Trends",
+        x=0.02,
+        y=0.97
+    ),
+    xaxis_title="Date",
+    yaxis_title="Non-canceled Flights",
+    height=500,
+    autosize=True,
+    margin=dict(l=75, r=30, t=80, b=120),
+    legend=dict(
+        orientation="h",
+        yanchor="top",
+        y=-0.22,
+        xanchor="center",
+        x=0.5
+    ),
+    hovermode="x unified"
+)
+
+# Format date axis
+fig.update_xaxes(
+    tickformat="%b %d",
+    dtick=4 * 24 * 60 * 60 * 1000,
+    autorange=True,
+    fixedrange=False
+)
+
+# Format flight counts
+fig.update_yaxes(
+    tickformat=",d"
+)
+
+# Display interactive chart
+fig.show(config={"responsive": True})
+```
+
+**Interpretation:** Daily flight activity fluctuated throughout September. The three-day moving average reduces short-term fluctuations and provides a smoother representation of operational activity.
+
+**Methodological Note:** The moving average includes the current day and the previous two days. For the first two dates, the calculation uses only the available observations.
+
+**Data Validation:** The daily flight counts sum to 562,280, matching the weekday totals. Independent recalculation in Python confirmed the SQL moving average, with a maximum difference of approximately 0.000033 due to rounding.
+
+**Why It Matters:** Moving averages can support short-term operational monitoring by making changes in flight activity easier to identify. However, this descriptive measure is not a forecasting model.
+
+## Conclusion
+
+This analysis demonstrates how SQL and data visualization can transform large-scale airline performance records into meaningful operational insights.
+
+The findings highlight four important considerations:
+
+- **Extreme delays:** Maximum departure delays reveal the potential severity of exceptional disruptions but do not measure typical airline reliability.
+- **Flight activity:** Calendar-adjusted comparisons provide a more informative view of weekday operational demand.
+- **Airport performance:** Sample size is essential when interpreting airport-level delay rankings.
+- **Operational reliability:** Cancellation patterns and moving averages provide complementary perspectives on disruptions and flight activity.
+
+Together, these findings emphasize the importance of combining technical data analysis with careful statistical interpretation and clear communication.
+
+[Explore Data and Methodology](methodology.qmd){.btn .btn-primary}

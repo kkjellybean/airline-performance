@@ -1,0 +1,165 @@
+---
+pagetitle: "Beyond the Departure Board"
+toc: false
+page-layout: full
+code-tools: false
+---
+
+::: {.hero-banner}
+
+::: {.eyebrow}
+AVIATION ANALYTICS | SEPTEMBER 2023
+:::
+
+# Beyond the Departure Board
+
+Exploring the operational patterns, extreme delays, and cancellation risks behind more than half a million U.S. flight records.
+
+**Kyunghye Kang**  
+Georgetown University | DSAN 6300
+
+[Explore the Analysis](analysis.qmd){.btn .btn-primary}
+
+:::
+
+::: {.kpi-grid}
+
+::: {.kpi-card}
+::: {.kpi-value}
+569,338
+:::
+::: {.kpi-label}
+Total Flight Records
+:::
+:::
+
+::: {.kpi-card}
+::: {.kpi-value}
+15
+:::
+::: {.kpi-label}
+Reporting Airlines
+:::
+:::
+
+::: {.kpi-card}
+::: {.kpi-value}
+7,058
+:::
+::: {.kpi-label}
+Canceled Flights
+:::
+:::
+
+::: {.kpi-card}
+::: {.kpi-value}
+1.24%
+:::
+::: {.kpi-label}
+Cancellation Rate
+:::
+:::
+
+:::
+
+## Project Overview
+
+Airline operations generate large volumes of data that can reveal important patterns in transportation demand, operational reliability, and service disruptions.
+
+This project analyzes September 2023 U.S. airline performance data using MySQL, Amazon EC2, and Amazon RDS. SQL query results are transformed into visual insights to better understand airline and airport performance.
+
+## Key Findings at a Glance
+
+::: {.finding-grid}
+
+::: {.finding-card}
+### 01 | Extreme Delays
+
+::: {.finding-number}
+39.3 hours
+:::
+
+The largest recorded departure delay was 2,360 minutes, highlighting the potential severity of exceptional operational disruptions.
+:::
+
+::: {.finding-card}
+### 02 | Flight Activity
+
+::: {.finding-number}
+98,406 flights
+:::
+
+Friday recorded the highest total number of non-canceled flights. However, after adjusting for calendar frequency, Thursday had the highest average daily flight volume, demonstrating the importance of normalization in operational comparisons.
+:::
+
+::: {.finding-card}
+### 03 | Airport Performance
+
+::: {.finding-number}
+256 minutes
+:::
+
+Coastal Carolina Regional Airport recorded the highest average departure delay, but this result was based on only one non-canceled flight.
+:::
+
+::: {.finding-card}
+### 04 | Operational Disruptions
+
+::: {.finding-number}
+7,058 cancellations
+:::
+
+Although cancellations represented a small proportion of total flight records, their leading causes varied across departure airports.
+:::
+
+:::
+
+## Research Focus
+
+The analysis investigates four dimensions of airline operations:
+
+- **Airline Performance:** Extreme departure delays and early departures.
+- **Airport Performance:** Airports associated with the highest average delays.
+- **Flight Activity:** Weekly patterns and daily moving averages.
+- **Operational Reliability:** Flight cancellations and their leading causes.
+
+## Technical Workflow
+
+::: {.workflow-grid}
+
+::: {.workflow-card}
+**01**
+
+Data Acquisition
+
+U.S. airline performance records
+:::
+
+::: {.workflow-card}
+**02**
+
+Database Setup
+
+Amazon EC2 and Amazon RDS
+:::
+
+::: {.workflow-card}
+**03**
+
+SQL Analytics
+
+Joins, CTEs, and window functions
+:::
+
+::: {.workflow-card}
+**04**
+
+Data Storytelling
+
+Python, Plotly, and Quarto
+:::
+
+:::
+
+[View Full Analysis](analysis.qmd){.btn .btn-primary}
+[Explore Methodology](methodology.qmd){.btn .btn-outline-primary}

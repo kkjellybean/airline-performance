@@ -1,0 +1,31 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Aviation Analytics"
+  navbar:
+    background: "#10253D"
+    foreground: white
+    left:
+      - href: index.qmd
+        text: Home
+      - href: analysis.qmd
+        text: Analysis
+      - href: methodology.qmd
+        text: Methodology
+  page-footer:
+    center: "Kyunghye Kang | Georgetown University | DSAN 6300"
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-tools: true
+
+execute:
+  warning: false
+  message: false

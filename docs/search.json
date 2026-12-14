@@ -1,0 +1,177 @@
+[
+  {
+    "objectID": "methodology.html",
+    "href": "methodology.html",
+    "title": "Data and Methodology",
+    "section": "",
+    "text": "This project examines U.S. airline performance records for September 2023 to identify patterns in flight activity, departure delays, and cancellations.\n\n\n\n569,338\n\n\nFlight Records\n\n\n\n\n15\n\n\nAirlines\n\n\n\n\n30\n\n\nDays of Data\n\n\n\n\n8\n\n\nSQL Output Files\n\n\n\n\n\n\nDataset Characteristic\nDescription\n\n\n\n\nObservation Period\nSeptember 1–30, 2023\n\n\nOriginal Data Size\nApproximately 246 MB\n\n\nTotal Flight Records\n569,338\n\n\nReporting Airlines\n15\n\n\nNon-canceled Flights\n562,280\n\n\nCanceled Flights\n7,058\n\n\nUnit of Analysis\nIndividual flight record\n\n\nDatabase\nMySQL\n\n\nDatabase Environment\nAmazon EC2 and Amazon RDS\n\n\n\nThe dataset contains flight-level information, including airline identifiers, departure airports, departure delays, cancellation status, and cancellation reasons."
+  },
+  {
+    "objectID": "methodology.html#dataset-overview",
+    "href": "methodology.html#dataset-overview",
+    "title": "Data and Methodology",
+    "section": "",
+    "text": "This project examines U.S. airline performance records for September 2023 to identify patterns in flight activity, departure delays, and cancellations.\n\n\n\n569,338\n\n\nFlight Records\n\n\n\n\n15\n\n\nAirlines\n\n\n\n\n30\n\n\nDays of Data\n\n\n\n\n8\n\n\nSQL Output Files\n\n\n\n\n\n\nDataset Characteristic\nDescription\n\n\n\n\nObservation Period\nSeptember 1–30, 2023\n\n\nOriginal Data Size\nApproximately 246 MB\n\n\nTotal Flight Records\n569,338\n\n\nReporting Airlines\n15\n\n\nNon-canceled Flights\n562,280\n\n\nCanceled Flights\n7,058\n\n\nUnit of Analysis\nIndividual flight record\n\n\nDatabase\nMySQL\n\n\nDatabase Environment\nAmazon EC2 and Amazon RDS\n\n\n\nThe dataset contains flight-level information, including airline identifiers, departure airports, departure delays, cancellation status, and cancellation reasons."
+  },
+  {
+    "objectID": "methodology.html#cloud-based-data-processing-architecture",
+    "href": "methodology.html#cloud-based-data-processing-architecture",
+    "title": "Data and Methodology",
+    "section": "2. Cloud-Based Data Processing Architecture",
+    "text": "2. Cloud-Based Data Processing Architecture\nThe project integrates cloud infrastructure, relational database management, SQL analytics, and interactive data visualization into a reproducible analytical workflow.\n\n\n\n\n\nflowchart TD\n    A[\"Raw Airline Performance CSV&lt;br/&gt;569,338 Flight Records\"]\n    B[\"Amazon EC2&lt;br/&gt;Remote Data Transfer\"]\n    C[\"Amazon RDS&lt;br/&gt;MySQL Database\"]\n    D[\"FAA Database&lt;br/&gt;Fact and Lookup Tables\"]\n    E[\"SQL Analytics&lt;br/&gt;Joins, Aggregations, Window Functions\"]\n    F[\"8 CSV Output Files\"]\n    G[\"Python and Plotly&lt;br/&gt;Validation and Visualization\"]\n    H[\"Quarto Website&lt;br/&gt;GitHub Pages Publishing\"]\n\n    A --&gt; B --&gt; C --&gt; D --&gt; E --&gt; F --&gt; G --&gt; H\n\n    classDef navy fill:#10253D,color:#FFFFFF,stroke:#10253D\n    classDef blue fill:#397DB5,color:#FFFFFF,stroke:#397DB5\n    classDef light fill:#EDF5FC,color:#10253D,stroke:#397DB5\n\n    class A,H navy\n    class B,C,E blue\n    class D,F,G light\n\n\n\n\n\n\nThe original CSV file was transferred to an Amazon EC2 instance using SCP and loaded into a MySQL database hosted on Amazon RDS.\nSQL queries were executed within the relational database to aggregate and analyze the flight records. The query results were exported as eight CSV files and processed in Python for validation and interactive visualization.\nThis workflow separates database-level computation from visualization and presentation."
+  },
+  {
+    "objectID": "methodology.html#relational-database-structure",
+    "href": "methodology.html#relational-database-structure",
+    "title": "Data and Methodology",
+    "section": "3. Relational Database Structure",
+    "text": "3. Relational Database Structure\nThe FAA database contains a central flight performance fact table and six supporting lookup tables.\n\n\n\n\n\nflowchart TD\n    F[\"al_perf&lt;br/&gt;Flight Performance Fact Table\"]\n\n    A[\"L_AIRLINE_ID\"]\n    B[\"L_AIRPORT\"]\n    C[\"L_AIRPORT_ID\"]\n    D[\"L_DISTANCE_GROUP_250\"]\n    E[\"L_CANCELATION\"]\n    G[\"L_WEEKDAYS\"]\n\n    A --- F\n    B --- F\n    C --- F\n    D --- F\n    E --- F\n    G --- F\n\n    classDef fact fill:#10253D,color:#FFFFFF,stroke:#10253D\n    classDef lookup fill:#EDF5FC,color:#10253D,stroke:#397DB5\n\n    class F fact\n    class A,B,C,D,E,G lookup\n\n\n\n\n\n\nThe lookup tables provide descriptive information associated with coded variables in the flight performance dataset.\n\n\n\nTable\nPurpose\n\n\n\n\nal_perf\nIndividual flight performance records\n\n\nL_AIRLINE_ID\nAirline identifiers and names\n\n\nL_AIRPORT\nAirport codes and descriptions\n\n\nL_AIRPORT_ID\nAirport identifiers\n\n\nL_DISTANCE_GROUP_250\nFlight distance categories\n\n\nL_CANCELATION\nCancellation reason descriptions\n\n\nL_WEEKDAYS\nDay-of-week descriptions\n\n\n\nThis diagram represents the logical relationship between the flight records and their supporting lookup tables."
+  },
+  {
+    "objectID": "methodology.html#sql-analytical-techniques",
+    "href": "methodology.html#sql-analytical-techniques",
+    "title": "Data and Methodology",
+    "section": "4. SQL Analytical Techniques",
+    "text": "4. SQL Analytical Techniques\nThe analysis applies multiple SQL techniques to transform raw flight records into meaningful operational indicators.\n\n\n\n\n\n\n\nSQL Technique\nAnalytical Application\n\n\n\n\nINNER JOIN\nRetrieve descriptive airline and airport information\n\n\nGROUP BY\nAggregate flight records by category\n\n\nMAX()\nIdentify extreme departure times\n\n\nAVG()\nCalculate average departure delays\n\n\nCOUNT()\nMeasure flight and cancellation volumes\n\n\nCASE WHEN\nConvert early departures to zero-minute delays\n\n\nGREATEST()\nPrevent early departures from offsetting positive delays\n\n\nCommon Table Expressions\nOrganize multi-stage analytical queries\n\n\nRANK()\nRank flight volumes and retain tied cancellation reasons\n\n\nROW_NUMBER()\nIdentify the highest-delay airport for each airline\n\n\nWindow Functions\nCalculate three-day moving averages\n\n\n\nThese techniques enable complex analytical questions to be addressed directly within the relational database."
+  },
+  {
+    "objectID": "methodology.html#data-processing-decisions",
+    "href": "methodology.html#data-processing-decisions",
+    "title": "Data and Methodology",
+    "section": "5. Data Processing Decisions",
+    "text": "5. Data Processing Decisions\n\nDeparture Delay Treatment\nNegative departure delay values represent flights departing ahead of schedule.\nFor Q4 and Q5, negative departure delays were converted to zero so that early departures would not offset positive delays when calculating average delay.\n\n\nCanceled Flights\nCanceled flights were excluded from flight activity calculations in Q3 and Q7 and from average departure delay calculations in Q4 and Q5.\nThis analytical decision focuses the comparison on non-canceled flight activity rather than all scheduled flight records.\n\n\nRanking and Tie Handling\nFor Q5, airport code was used as a deterministic tie-breaking criterion.\nFor Q6b, all cancellation reasons tied for the highest frequency within an airport were retained.\n\n\nCalendar Adjustment\nSeptember 2023 contained five Fridays and five Saturdays, while the remaining weekdays occurred four times.\nAverage daily flight counts were calculated as a supplementary analysis to account for differences in calendar frequency.\n\n\nMoving Average\nThe three-day moving average includes the current day and the preceding two days.\nFor the first two dates, the calculation uses the available observations rather than requiring a complete three-day window."
+  },
+  {
+    "objectID": "methodology.html#data-quality-and-validation",
+    "href": "methodology.html#data-quality-and-validation",
+    "title": "Data and Methodology",
+    "section": "6. Data Quality and Validation",
+    "text": "6. Data Quality and Validation\nSeveral validation checks were conducted to improve confidence in the analytical results.\n\n\n\nValidation Check\nResult\n\n\n\n\nOriginal CSV record count\n569,338\n\n\nMySQL record count after header removal\n569,338\n\n\nCanceled flights\n7,058\n\n\nNon-canceled flights\n562,280\n\n\nMissing departure delays in original CSV\n6,618\n\n\nMissing departure delays among non-canceled flights\n0\n\n\nQ3 total flight count\n562,280\n\n\nQ7 total flight count\n562,280\n\n\nMaximum moving average difference\n0.0000333\n\n\n\n\n\n\n\n\n\nNoteIndependent Validation\n\n\n\nThe original CSV and MySQL record counts matched. The SQL-generated moving average was independently recalculated using Python, producing consistent results within rounding precision.\n\n\n\nImport Warnings and Missing Values\nThe MySQL data loading process generated 91,379 warnings.\nThe original CSV contained 6,618 missing departure delay values, all associated with canceled flights. Missing numeric values may have been converted during database loading.\nAlthough record counts and selected analytical results were cross-validated, the import warnings were not individually resolved, and a complete field-level comparison was not performed.\nTherefore, these validation checks provide partial rather than comprehensive assurance of data integrity."
+  },
+  {
+    "objectID": "methodology.html#analytical-limitations",
+    "href": "methodology.html#analytical-limitations",
+    "title": "Data and Methodology",
+    "section": "7. Analytical Limitations",
+    "text": "7. Analytical Limitations\n\n\nLimited Observation Period\nThe analysis covers only September 2023. The results should not be generalized to annual airline performance or long-term seasonal patterns.\n\n\nSensitivity to Extreme Values\nMaximum departure delays represent exceptional events rather than typical airline reliability.\n\n\nUnequal Sample Sizes\nAirport-level average delays may be influenced by small numbers of flights. The airport with the highest observed average delay had only one non-canceled flight.\n\n\nCalendar Frequency\nWeekdays occurred different numbers of times during the observation period. Monthly totals were supplemented with calendar-adjusted daily averages.\n\n\nCancellation Data Coverage\nThe cancellation query identifies the leading reason for each airport, including ties. It does not provide the complete national distribution of cancellation causes.\n\n\nDescriptive Analysis\nThe findings identify observed operational patterns but do not establish causal relationships or predict future flight performance."
+  },
+  {
+    "objectID": "methodology.html#reproducibility",
+    "href": "methodology.html#reproducibility",
+    "title": "Data and Methodology",
+    "section": "8. Reproducibility",
+    "text": "8. Reproducibility\nThe analytical workflow is organized around SQL query outputs and reproducible Python visualizations.\nThe SQL file contains the queries and their corresponding output row counts. Eight CSV files provide the analytical inputs used to generate the visualizations.\n\n\n\nOutput\nDescription\nRows\n\n\n\n\nQ1\nMaximum departure delay\n15\n\n\nQ2\nMaximum early departure\n15\n\n\nQ3\nWeekly flight activity\n7\n\n\nQ4\nHighest-delay airport\n1\n\n\nQ5\nAirline-specific airport delays\n15\n\n\nQ6a\nTotal canceled flights\n1\n\n\nQ6b\nLeading cancellation reasons\n217\n\n\nQ7\nDaily flights and moving average\n30\n\n\n\nThe website was developed using Quarto, pandas, Plotly, Mermaid, and custom CSS."
+  },
+  {
+    "objectID": "methodology.html#technical-skills-demonstrated",
+    "href": "methodology.html#technical-skills-demonstrated",
+    "title": "Data and Methodology",
+    "section": "9. Technical Skills Demonstrated",
+    "text": "9. Technical Skills Demonstrated\n\n\nCloud Computing\nAmazon EC2, Amazon RDS, SSH, SCP, remote data transfer, and database loading.\n\n\nDatabase Management\nRelational database structures, lookup tables, SQL joins, and query development.\n\n\nData Analytics\nAggregation, ranking, window functions, moving averages, and independent data validation.\n\n\nData Communication\nInteractive visualization, statistical interpretation, reproducible reporting, and web publishing.\n\n\nReturn to the Analysis"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Beyond the Departure Board",
+    "section": "",
+    "text": "AVIATION ANALYTICS | SEPTEMBER 2023\n\n\n\nExploring the operational patterns, extreme delays, and cancellation risks behind more than half a million U.S. flight records.\nKyunghye Kang\nGeorgetown University | DSAN 6300\nExplore the Analysis"
+  },
+  {
+    "objectID": "index.html#project-overview",
+    "href": "index.html#project-overview",
+    "title": "Beyond the Departure Board",
+    "section": "Project Overview",
+    "text": "Project Overview\nAirline operations generate large volumes of data that can reveal important patterns in transportation demand, operational reliability, and service disruptions.\nThis project analyzes September 2023 U.S. airline performance data using MySQL, Amazon EC2, and Amazon RDS. SQL query results are transformed into visual insights to better understand airline and airport performance."
+  },
+  {
+    "objectID": "index.html#key-findings-at-a-glance",
+    "href": "index.html#key-findings-at-a-glance",
+    "title": "Beyond the Departure Board",
+    "section": "Key Findings at a Glance",
+    "text": "Key Findings at a Glance\n\n\n01 | Extreme Delays\n\n39.3 hours\n\nThe largest recorded departure delay was 2,360 minutes, highlighting the potential severity of exceptional operational disruptions.\n\n\n02 | Flight Activity\n\n98,406 flights\n\nFriday recorded the highest total number of non-canceled flights. However, after adjusting for calendar frequency, Thursday had the highest average daily flight volume, demonstrating the importance of normalization in operational comparisons.\n\n\n03 | Airport Performance\n\n256 minutes\n\nCoastal Carolina Regional Airport recorded the highest average departure delay, but this result was based on only one non-canceled flight.\n\n\n04 | Operational Disruptions\n\n7,058 cancellations\n\nAlthough cancellations represented a small proportion of total flight records, their leading causes varied across departure airports."
+  },
+  {
+    "objectID": "index.html#research-focus",
+    "href": "index.html#research-focus",
+    "title": "Beyond the Departure Board",
+    "section": "Research Focus",
+    "text": "Research Focus\nThe analysis investigates four dimensions of airline operations:\n\nAirline Performance: Extreme departure delays and early departures.\nAirport Performance: Airports associated with the highest average delays.\nFlight Activity: Weekly patterns and daily moving averages.\nOperational Reliability: Flight cancellations and their leading causes."
+  },
+  {
+    "objectID": "index.html#technical-workflow",
+    "href": "index.html#technical-workflow",
+    "title": "Beyond the Departure Board",
+    "section": "Technical Workflow",
+    "text": "Technical Workflow\n\n\n01\nData Acquisition\nU.S. airline performance records\n\n\n02\nDatabase Setup\nAmazon EC2 and Amazon RDS\n\n\n03\nSQL Analytics\nJoins, CTEs, and window functions\n\n\n04\nData Storytelling\nPython, Plotly, and Quarto\n\n\nView Full Analysis Explore Methodology"
+  },
+  {
+    "objectID": "analysis.html",
+    "href": "analysis.html",
+    "title": "Flight Performance Analysis",
+    "section": "",
+    "text": "Key Finding: American Airlines recorded the largest departure delay at 2,360 minutes, equivalent to approximately 39.3 hours. Southwest Airlines had the smallest maximum delay at 592 minutes.\n\nInterpretation: Maximum delays represent extreme events rather than typical airline performance. They should not be interpreted as a direct measure of overall airline reliability."
+  },
+  {
+    "objectID": "analysis.html#extreme-departure-delays",
+    "href": "analysis.html#extreme-departure-delays",
+    "title": "Flight Performance Analysis",
+    "section": "",
+    "text": "Key Finding: American Airlines recorded the largest departure delay at 2,360 minutes, equivalent to approximately 39.3 hours. Southwest Airlines had the smallest maximum delay at 592 minutes.\n\nInterpretation: Maximum delays represent extreme events rather than typical airline performance. They should not be interpreted as a direct measure of overall airline reliability."
+  },
+  {
+    "objectID": "analysis.html#early-departure-patterns",
+    "href": "analysis.html#early-departure-patterns",
+    "title": "Flight Performance Analysis",
+    "section": "2. Early Departure Patterns",
+    "text": "2. Early Departure Patterns\n\n\n                            \n                                            \n\n\nKey Finding: PSA Airlines recorded the earliest departure at 42 minutes ahead of schedule, followed by Spirit Airlines at 38 minutes and SkyWest Airlines at 37 minutes.\nInterpretation: Extreme departure delays were substantially larger than extreme early departures. Across the dataset, the largest departure delay was approximately 56 times greater than the largest early departure.\nWhy It Matters: This asymmetry highlights the potential severity of exceptional operational disruptions, although extreme values alone cannot characterize typical airline performance."
+  },
+  {
+    "objectID": "analysis.html#weekly-flight-activity",
+    "href": "analysis.html#weekly-flight-activity",
+    "title": "Flight Performance Analysis",
+    "section": "3. Weekly Flight Activity",
+    "text": "3. Weekly Flight Activity\nFlight activity varies across the days of the week. Understanding these patterns can help airlines and airports plan staffing, scheduling, and operational resources.\n\n\n                            \n                                            \n\n\nKey Finding: Friday ranked first with 98,406 non-canceled flights, followed by Saturday with 82,643 flights. Tuesday recorded the lowest total flight volume.\n\nAdjusting for calendar frequency\nSeptember 2023 contained five Fridays and five Saturdays, while the remaining weekdays occurred four times. Comparing monthly totals alone may therefore produce misleading conclusions about typical daily flight activity.\n\n\n                            \n                                            \n\n\nInterpretation: After adjusting for calendar frequency, Thursday recorded the highest average daily flight volume. Saturday’s relatively high monthly total was partly explained by its additional occurrence during the month.\nWhy It Matters: Calendar-adjusted comparisons provide a more meaningful basis for operational resource planning than raw monthly totals."
+  },
+  {
+    "objectID": "analysis.html#airport-departure-delay-hotspots",
+    "href": "analysis.html#airport-departure-delay-hotspots",
+    "title": "Flight Performance Analysis",
+    "section": "4. Airport Departure Delay Hotspots",
+    "text": "4. Airport Departure Delay Hotspots\n\n\n                            \n                                            \n\n\nKey Finding: Coastal Carolina Regional Airport (EWN) recorded the highest average departure delay of 256 minutes.\n\n\n\n\n\n\nWarningSample Size Matters\n\n\n\nFurther investigation revealed that this result was based on only one non-canceled flight. Therefore, the highest observed average does not necessarily indicate consistently poor airport performance.\n\n\nMethodological Note: Early departures were treated as zero-minute delays, and canceled flights were excluded from the calculation.\nWhy It Matters: Airport performance rankings should consider both average delays and the number of observations. Small samples can produce unstable estimates."
+  },
+  {
+    "objectID": "analysis.html#airline-specific-airport-delay-hotspots",
+    "href": "analysis.html#airline-specific-airport-delay-hotspots",
+    "title": "Flight Performance Analysis",
+    "section": "5. Airline-Specific Airport Delay Hotspots",
+    "text": "5. Airline-Specific Airport Delay Hotspots\n\n\n                            \n                                            \n\n\n\nAirline and airport details\n\n\n\n\n\n\n\nAirline\nAirport\nAverage Delay (min)\n\n\n\n\nPSA Airlines Inc.: OH\nNew Bern/Morehead/Beaufort, NC: Coastal Carolina Regional\n256.00\n\n\nDelta Air Lines Inc.: DL\nPalm Springs, CA: Palm Springs International\n146.57\n\n\nJetBlue Airways: B6\nPortland, OR: Portland International\n121.42\n\n\nEndeavor Air Inc.: 9E\nWorcester, MA: Worcester Regional\n109.79\n\n\nFrontier Airlines Inc.: F9\nHouston, TX: William P Hobby\n109.27\n\n\nAllegiant Air: G4\nLittle Rock, AR: Bill and Hillary Clinton Nat Adams Field\n93.00\n\n\nSkyWest Airlines Inc.: OO\nCody, WY: Yellowstone Regional\n86.56\n\n\nEnvoy Air: MQ\nProvidence, RI: Theodore Francis Green State\n75.70\n\n\nHawaiian Airlines Inc.: HA\nBoston, MA: Logan International\n75.65\n\n\nUnited Air Lines Inc.: UA\nAguadilla, PR: Rafael Hernandez\n71.33\n\n\nAmerican Airlines Inc.: AA\nLexington, KY: Blue Grass\n67.72\n\n\nRepublic Airline: YX\nAustin, TX: Austin - Bergstrom International\n61.33\n\n\nSpirit Air Lines: NK\nAustin, TX: Austin - Bergstrom International\n54.60\n\n\nAlaska Airlines Inc.: AS\nBethel, AK: Bethel Airport\n33.16\n\n\nSouthwest Airlines Co.: WN\nMontrose/Delta, CO: Montrose Regional\n28.27\n\n\n\n\n\nInterpretation: The highest-delay airport differs across airlines, suggesting that operational disruptions should be examined at the airline-airport level rather than solely at the airline level.\nWhy It Matters: Airline-specific airport analysis can help identify locations that warrant further operational investigation. However, these rankings are sensitive to flight volume, sample size, and exceptional events."
+  },
+  {
+    "objectID": "analysis.html#flight-cancellations-and-operational-reliability",
+    "href": "analysis.html#flight-cancellations-and-operational-reliability",
+    "title": "Flight Performance Analysis",
+    "section": "6. Flight Cancellations and Operational Reliability",
+    "text": "6. Flight Cancellations and Operational Reliability\n\nCancellations represented a small share of flight records\n\n\n                            \n                                            \n\n\nKey Finding: Of the 569,338 flight records, 7,058 were canceled, representing approximately 1.24% of the dataset.\n\n\nLeading cancellation reasons vary across airports\n\n\n                            \n                                            \n\n\nInterpretation: Cancellation patterns vary across departure airports, reflecting different types of operational disruptions, including weather, carrier-related issues, and national air system constraints.\n\n\n\n\n\n\nNoteUnderstanding the Cancellation Data\n\n\n\nThe SQL output contains the most frequent cancellation reason for each airport, including ties. Therefore, this chart measures how many airports reported each reason as a leading cause. It does not represent the nationwide distribution of individual canceled flights.\nAn airport may appear in more than one category when multiple reasons are tied.\n\n\n\n\nAirports with the largest leading-reason cancellation counts\n\n\n                            \n                                            \n\n\nWhy It Matters: Identifying airport-specific cancellation patterns can support targeted contingency planning. Weather-related disruptions and carrier-related issues may require different operational responses."
+  },
+  {
+    "objectID": "analysis.html#daily-flight-activity-and-moving-average",
+    "href": "analysis.html#daily-flight-activity-and-moving-average",
+    "title": "Flight Performance Analysis",
+    "section": "7. Daily Flight Activity and Moving Average",
+    "text": "7. Daily Flight Activity and Moving Average\n\n\n                            \n                                            \n\n\nInterpretation: Daily flight activity fluctuated throughout September. The three-day moving average reduces short-term fluctuations and provides a smoother representation of operational activity.\nMethodological Note: The moving average includes the current day and the previous two days. For the first two dates, the calculation uses only the available observations.\nData Validation: The daily flight counts sum to 562,280, matching the weekday totals. Independent recalculation in Python confirmed the SQL moving average, with a maximum difference of approximately 0.000033 due to rounding.\nWhy It Matters: Moving averages can support short-term operational monitoring by making changes in flight activity easier to identify. However, this descriptive measure is not a forecasting model."
+  },
+  {
+    "objectID": "analysis.html#conclusion",
+    "href": "analysis.html#conclusion",
+    "title": "Flight Performance Analysis",
+    "section": "Conclusion",
+    "text": "Conclusion\nThis analysis demonstrates how SQL and data visualization can transform large-scale airline performance records into meaningful operational insights.\nThe findings highlight four important considerations:\n\nExtreme delays: Maximum departure delays reveal the potential severity of exceptional disruptions but do not measure typical airline reliability.\nFlight activity: Calendar-adjusted comparisons provide a more informative view of weekday operational demand.\nAirport performance: Sample size is essential when interpreting airport-level delay rankings.\nOperational reliability: Cancellation patterns and moving averages provide complementary perspectives on disruptions and flight activity.\n\nTogether, these findings emphasize the importance of combining technical data analysis with careful statistical interpretation and clear communication.\nExplore Data and Methodology"
+  },
+  {
+    "objectID": "methodology.html#data-processing-workflow",
+    "href": "methodology.html#data-processing-workflow",
+    "title": "Data and Methodology",
+    "section": "2. Data Processing Workflow",
+    "text": "2. Data Processing Workflow\nThe project integrates AWS-based database management, SQL analytics, and interactive data visualization into a reproducible analytical workflow.\n\n\n\n\n\nflowchart TD\n    A[\"Raw Airline Performance CSV&lt;br/&gt;569,338 Flight Records\"]\n    B[\"Amazon EC2&lt;br/&gt;Remote Data Transfer\"]\n    C[\"Amazon RDS&lt;br/&gt;MySQL Database\"]\n    D[\"FAA Database&lt;br/&gt;Fact and Lookup Tables\"]\n    E[\"SQL Analytics&lt;br/&gt;Joins, Aggregations, Window Functions\"]\n    F[\"8 CSV Output Files\"]\n    G[\"Python and Plotly&lt;br/&gt;Validation and Visualization\"]\n    H[\"Quarto Website&lt;br/&gt;GitHub Pages Publishing\"]\n\n    A --&gt; B --&gt; C --&gt; D --&gt; E --&gt; F --&gt; G --&gt; H\n\n    classDef navy fill:#10253D,color:#FFFFFF,stroke:#10253D\n    classDef blue fill:#397DB5,color:#FFFFFF,stroke:#397DB5\n    classDef light fill:#EDF5FC,color:#10253D,stroke:#397DB5\n\n    class A,H navy\n    class B,C,E blue\n    class D,F,G light\n\n\n\n\n\n\nThe original CSV file was transferred to an Amazon EC2 instance using SCP and loaded into a MySQL database hosted on Amazon RDS.\nSQL queries were executed within the relational database to aggregate and analyze the flight records. The query results were exported as eight CSV files and processed in Python for validation and interactive visualization.\nThis workflow separates database-level computation from visualization and presentation."
+  }
+]
