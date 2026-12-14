@@ -1,6 +1,6 @@
 ---
 title: "Data and Methodology"
-subtitle: "Database Management, SQL Analytics, and Data Validation"
+subtitle: "AWS Data Infrastructure, SQL Analytics, and Data Validation"
 toc: true
 toc-title: "Methodology"
 page-layout: article
@@ -90,7 +90,9 @@ flowchart TD
     class D,F,G light
 ```
 
-The original CSV file was transferred to an Amazon EC2 instance using SCP and loaded into a MySQL database hosted on Amazon RDS.
+An Amazon EC2 instance was configured as a remote computing environment and accessed securely through SSH. The original 246 MB airline performance dataset was transferred using SCP and imported into a MySQL database hosted on Amazon RDS using mysqlimport.
+
+The database was structured around a central flight performance fact table and six supporting lookup tables, enabling efficient SQL-based aggregation and analytical queries.
 
 SQL queries were executed within the relational database to aggregate and analyze the flight records. The query results were exported as eight CSV files and processed in Python for validation and interactive visualization.
 
@@ -289,7 +291,10 @@ The website was developed using Quarto, pandas, Plotly, Mermaid, and custom CSS.
 ::: {.finding-card}
 ### Cloud Computing
 
-Amazon EC2, Amazon RDS, SSH, SCP, remote data transfer, and database loading.
+AWS EC2 instance configuration, Amazon RDS MySQL
+database setup, secure remote access using SSH,
+large-scale data transfer using SCP, and bulk
+data ingestion using mysqlimport.
 :::
 
 ::: {.finding-card}
