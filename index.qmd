@@ -15,7 +15,7 @@ U.S. AIRLINE PERFORMANCE ANALYSIS
 
 Exploring the operational patterns, extreme delays, and cancellation risks behind more than half a million U.S. flight records.
 
-**Dateset:** September 2023
+**Dataset:** September 2023
 
 **Kyunghye Kang**  
 Georgetown University | DSAN 6300
