@@ -8,12 +8,14 @@ code-tools: false
 ::: {.hero-banner}
 
 ::: {.eyebrow}
-AVIATION ANALYTICS | SEPTEMBER 2023
+U.S. AIRLINE PERFORMANCE ANALYSIS
 :::
 
 # Beyond the Departure Board
 
 Exploring the operational patterns, extreme delays, and cancellation risks behind more than half a million U.S. flight records.
+
+**Dateset:** September 2023
 
 **Kyunghye Kang**  
 Georgetown University | DSAN 6300
